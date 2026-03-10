@@ -39,4 +39,4 @@ steps:
     inputs:
       connectionType: 'None'
       command: 'rollout'
-      arguments: 'status deployment/node-app --timeout=120s'
+      arguments: 'status deployment/devsecops --timeout=120s'
