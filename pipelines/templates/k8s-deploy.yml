@@ -11,14 +11,18 @@ steps:
   - task: AWSCLI@1
     displayName: 'Configure kubectl for EKS'
     inputs:
-      awsCredentials: 'AWS-Connection'   # Service Connection de AWS
+      awsCredentials: 'AWS-Connection'
       regionName: 'us-east-1'
       awsCommand: 'eks'
       awsSubCommand: 'update-kubeconfig'
       awsArguments: '--name devsecops-cluster --region us-east-1'
 
-  - script: |
-      sed -i 's|IMAGE_PLACEHOLDER|${{ parameters.dockerHubUser }}/devsecops-app:${{ parameters.imageTag }}|g' k8s_deployment_service.yaml
+  - powershell: |
+      $content = Get-Content k8s_deployment_service.yaml -Raw
+      $content = $content -replace 'IMAGE_PLACEHOLDER', '${{ parameters.dockerHubUser }}/devsecops-app:${{ parameters.imageTag }}'
+      Set-Content k8s_deployment_service.yaml $content
+      Write-Host "Updated manifest:"
+      Get-Content k8s_deployment_service.yaml
     displayName: 'Update image in K8s manifest'
 
   - task: Kubernetes@1
