@@ -29,9 +29,11 @@ steps:
     inputs:
       command: 'build'
       Dockerfile: 'Dockerfile'
+      repository: '${{ parameters.dockerHubUser }}/${{ parameters.imageName }}'
+      containerRegistry: 'DockerHub'
       tags: |
-        ${{ parameters.dockerHubUser }}/${{ parameters.imageName }}:${{ parameters.imageTag }}
-        ${{ parameters.dockerHubUser }}/${{ parameters.imageName }}:latest
+        ${{ parameters.imageTag }}
+        latest
 
   - task: Docker@2
     displayName: 'Push Docker Image'
