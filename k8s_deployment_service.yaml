@@ -20,7 +20,7 @@ spec:
         emptyDir: {}
       serviceAccountName: default
       containers:
-      - image: replace
+      - image: IMAGE_PLACEHOLDER
         name: devsecops-container
         volumeMounts:
         - mountPath: /tmp
