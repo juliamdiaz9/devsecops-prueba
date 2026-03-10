@@ -1,0 +1,38 @@
+# Template: Deploy to AWS EKS
+parameters:
+  - name: imageTag
+    type: string
+    default: 'latest'
+  - name: dockerHubUser
+    type: string
+    default: 'juliamdiaz9'
+
+steps:
+  - task: AWSCLI@1
+    displayName: 'Configure kubectl for EKS'
+    inputs:
+      awsCredentials: 'AWS-Connection'   # Service Connection de AWS
+      regionName: 'us-east-1'
+      awsCommand: 'eks'
+      awsSubCommand: 'update-kubeconfig'
+      awsArguments: '--name devsecops-cluster --region us-east-1'
+
+  - script: |
+      sed -i 's|IMAGE_PLACEHOLDER|${{ parameters.dockerHubUser }}/devsecops-app:${{ parameters.imageTag }}|g' k8s_deployment_service.yaml
+    displayName: 'Update image in K8s manifest'
+
+  - task: Kubernetes@1
+    displayName: 'Deploy to EKS'
+    inputs:
+      connectionType: 'None'
+      command: 'apply'
+      arguments: '-f k8s_deployment_service.yaml'
+      versionOrLocation: 'version'
+      specifyVersion: '1.29.2'
+
+  - task: Kubernetes@1
+    displayName: 'Verify Deployment'
+    inputs:
+      connectionType: 'None'
+      command: 'rollout'
+      arguments: 'status deployment/node-app --timeout=120s'
