@@ -4,7 +4,7 @@ trigger:
       - main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: Default
 
 variables:
   - group: devsecops-vars  # Variable group con secretos
