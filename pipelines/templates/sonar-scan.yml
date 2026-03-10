@@ -15,14 +15,17 @@ steps:
       javaHomeOption: 'JDKVersion'
       jdkVersionOption: '1.17'
 
-  - script: |
-      echo "Checking SonarCloud Quality Gate..."
-      STATUS=$(curl -s -u $(SONAR_TOKEN): \
-        "https://sonarcloud.io/api/qualitygates/project_status?projectKey=julidiaz_devsecops-prueba" \
-        | python3 -c "import sys,json; print(json.load(sys.stdin)['projectStatus']['status'])")
-      echo "Quality Gate Status: $STATUS"
-      if [ "$STATUS" != "OK" ]; then
-        echo "##[error] Quality Gate FAILED - Pipeline stopped"
+  - powershell: |
+      Write-Host "Checking SonarCloud Quality Gate..."
+      $headers = @{
+        Authorization = "Bearer $(SONAR_TOKEN)"
+      }
+      $response = Invoke-RestMethod -Uri "https://sonarcloud.io/api/qualitygates/project_status?projectKey=julidiaz_devsecops-prueba" -Headers $headers
+      $status = $response.projectStatus.status
+      Write-Host "Quality Gate Status: $status"
+      if ($status -ne "OK") {
+        Write-Host "##[error]Quality Gate FAILED - Pipeline stopped"
         exit 1
-      fi
+      }
+      Write-Host "Quality Gate PASSED"
     displayName: 'Quality Gate Check'
