@@ -1,0 +1,35 @@
+# Template: SonarCloud Code Quality Analysis
+steps:
+  - task: SonarCloudPrepare@2
+    displayName: 'Prepare SonarCloud Analysis'
+    inputs:
+      SonarCloud: 'SonarCloud'           # Nombre del Service Connection
+      organization: 'julidiaz'           # Organization key en SonarCloud
+      scannerMode: 'Other'
+      extraProperties: |
+        sonar.projectKey=julidiaz_devsecops-prueba
+        sonar.projectName=devsecops-prueba
+        sonar.projectVersion=$(Build.BuildId)
+        sonar.sources=src
+        sonar.java.binaries=target
+
+  - task: Maven@3
+    displayName: 'Maven Build & Test'
+    inputs:
+      mavenPomFile: 'pom.xml'
+      goals: 'clean verify'
+      publishJUnitResults: true
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      sonarQubeRunAnalysis: true
+      sqMavenPluginVersionChoice: 'latest'
+
+  - task: SonarCloudPublish@2
+    displayName: 'Publish SonarCloud Results'
+    inputs:
+      pollingTimeoutSec: '300'
+
+  - task: sonarcloud-buildbreaker@2
+    displayName: 'Quality Gate Check'
+    inputs:
+      SonarCloud: 'SonarCloud'
+      organization: 'julidiaz'
